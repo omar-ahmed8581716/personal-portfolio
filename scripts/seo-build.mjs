@@ -48,10 +48,10 @@ async function main() {
   // ---- structured data (JSON-LD) -------------------------------------------------------------------------------
   const PERSON = `${origin}/#person`, SITE = `${origin}/#website`;
   const person = {
-    "@type": "Person", "@id": PERSON, name: profile.name.en, alternateName: [profile.name.ar, "مُخْتَلِف"], url: url("/"), image: `${origin}/omar.jpg`,
+    "@type": "Person", "@id": PERSON, name: profile.name.en, alternateName: profile.name.ar, url: url("/"), image: `${origin}/omar.jpg`,
     description: profile.intro.en, sameAs: [profile.github, profile.linkedin], knowsAbout: aboutSkills.en, knowsLanguage: ["ar", "en"],
   };
-  const website = { "@type": "WebSite", "@id": SITE, url: url("/"), name: "Omar Ahmed | Portfolio", alternateName: "مُخْتَلِف | Different", description: seo.pageSeo["/"].desc.en, inLanguage: ["en", "ar"], publisher: { "@id": PERSON } };
+  const website = { "@type": "WebSite", "@id": SITE, url: url("/"), name: "Omar Ahmed | Portfolio", description: seo.pageSeo["/"].desc.en, inLanguage: ["en", "ar"], publisher: { "@id": PERSON } };
   const crumb = (p, items) => ({ "@type": "BreadcrumbList", "@id": `${url(p)}#breadcrumb`, itemListElement: items.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: url(path) })) });
   const projectBySlug = s => projects.find(x => x.slug === s);
   const code = (id, x, repo) => ({ "@type": "SoftwareSourceCode", "@id": id, name: x.title.en, description: x.summary.en, programmingLanguage: { "@type": "ComputerLanguage", name: "C++" }, ...(repo ? { codeRepository: repo } : {}), keywords: x.tech.join(", "), author: { "@id": PERSON } });
