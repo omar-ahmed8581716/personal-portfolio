@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://omar-ahmed-portfolio-pi.vercel.app/sitemap.xml
