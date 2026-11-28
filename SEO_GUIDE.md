@@ -11,8 +11,8 @@ It makes **no promise of rankings**: search positions depend on content quality,
 | Static page per route | `scripts/seo-build.mjs` (runs inside `npm run build`) | Generates `dist/<route>/index.html` with that route's own `<title>`, description, canonical, Open Graph / Twitter tags, JSON-LD and a `<noscript>` text version. The React app boots from the same file as before. |
 | Head sync while browsing | `applySeo()` in `src/seo.ts`, called from `Page` | Updates title, description, canonical, `og:*`, `robots` on client-side navigation and when the language is switched. Unknown URLs get `noindex`. |
 | Sitemap / robots | generated into `dist/` (copies kept in `public/`) | `sitemap.xml` lists 9 URLs. `robots.txt` allows everything and points to the sitemap. |
-| Social image | `public/og-image.jpg` (1200x630, 86 KB) | Branded preview (مُخْتَلِف | Different, name, headline, portrait). |
-| Favicons | `public/favicon.svg`, `.ico`, `.png` | From the branding update. |
+| Social image | `public/og-image.jpg` (1200x630, 86 KB) | Branded preview (name, headline, portrait). |
+| Favicons | `public/favicon.ico`, `favicon-32.png`, `favicon-48.png`, `favicon-192.png`, `apple-touch-icon.png` | Square face crops of the portrait (`omar.jpg`). |
 
 Run `npm run build` as usual. The last line of the output tells you which origin was used.
 
@@ -103,7 +103,7 @@ You do this yourself; nothing was submitted or verified for you, and no tracking
 
 ## 7. Structured data included (only facts from the site)
 
-`WebSite` and `Person` (name, Arabic name, brand "مُخْتَلِف", portrait, GitHub and LinkedIn, skills from About, languages) on every page; `ProfilePage` on `/about`; `CollectionPage` + `ItemList` on `/projects`; `SoftwareSourceCode` (C++, GitHub repository, tech keywords; Bank has two versions with their own repositories) on project pages; `BreadcrumbList` on every page. **Not included on purpose:** reviews, ratings, awards, jobs, addresses, email or phone number.
+`WebSite` and `Person` (name, Arabic name, portrait, GitHub and LinkedIn, skills from About, languages) on every page; `ProfilePage` on `/about`; `CollectionPage` + `ItemList` on `/projects`; `SoftwareSourceCode` (C++, GitHub repository, tech keywords; Bank has two versions with their own repositories) on project pages; `BreadcrumbList` on every page. **Not included on purpose:** reviews, ratings, awards, jobs, addresses, email or phone number.
 
 ## 8. Content recommendations (ideas only; nothing added without your approval)
 
