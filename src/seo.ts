@@ -19,8 +19,8 @@ export function resolveOrigin(env: Record<string, string | undefined> = {}): str
   return url.origin; // no path, no trailing slash
 }
 
-export const SITE_NAME = "Omar Ahmed | مُخْتَلِف";
-export const OG_IMAGE = { path: "/og-image.jpg", width: 1200, height: 630, type: "image/jpeg", alt: { en: "Omar Ahmed, computer science student and aspiring full-stack developer. Brand: مُخْتَلِف | Different", ar: "عمر أحمد، طالب علوم حاسب يطمح ليصبح مطور Full Stack. العلامة: مُخْتَلِف | Different" } as L };
+export const SITE_NAME = "Omar Ahmed";
+export const OG_IMAGE = { path: "/og-image.jpg", width: 1200, height: 630, type: "image/jpeg", alt: { en: "Omar Ahmed, computer science student and aspiring full-stack developer", ar: "عمر أحمد، طالب علوم حاسب يطمح ليصبح مطور Full Stack" } as L };
 
 // One entry per indexable URL. The key is the canonical path (no trailing slash, no query string).
 export const pageSeo: Record<string, PageSeo> = {

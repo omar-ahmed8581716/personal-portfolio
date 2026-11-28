@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Link, NavLink, Route, Routes, useParams, useLocation, useSearchParams } from "react-router-dom";
-import { FaWhatsapp, FaLinkedinIn, FaGithub, FaTelegramPlane, FaFacebookF, FaPhoneAlt, FaEnvelope, FaSun, FaMoon, FaSearchPlus, FaTimes, FaGlobe, FaCopy, FaCheck } from "react-icons/fa";
-import { Brand } from "./brand";
+import { FaWhatsapp, FaLinkedinIn, FaGithub, FaTelegramPlane, FaFacebookF, FaPhoneAlt, FaEnvelope, FaSun, FaMoon, FaSearchPlus, FaTimes, FaLanguage, FaCopy, FaCheck } from "react-icons/fa";
 import { applySeo } from "./seo";
 import { profile as p, projects, featuredSlugs, strengths, aboutSkills, certificates, certCategories, type Project, type L, type Certificate, type CertCategory } from "./data";
 import { useT, ui } from "./i18n";
@@ -177,9 +176,9 @@ function detectLang(text: string, fallback: "en" | "ar"): "en" | "ar" {
   const en = (text.match(/[A-Za-z]/g) || []).length;
   return ar === en ? fallback : ar > en ? "ar" : "en";
 }
-function Field(props: { id: string; label: string; err?: string; area?: boolean; value: string; onChange: (v: string) => void; onBlur: () => void; placeholder: string; type?: string; ltr?: boolean }) {
-  const { id, label, err, area, value, onChange, onBlur, placeholder, type = "text", ltr } = props;
-  const c = { id, value, placeholder, onBlur, "aria-invalid": !!err, "aria-describedby": err ? `${id}-e` : undefined, dir: ltr ? "ltr" : undefined,
+function Field(props: { id: string; label: string; err?: string; area?: boolean; value: string; onChange: (v: string) => void; onBlur: () => void; placeholder: string; type?: string; ltr?: boolean; auto?: string }) {
+  const { id, label, err, area, value, onChange, onBlur, placeholder, type = "text", ltr, auto } = props;
+  const c = { id, value, placeholder, onBlur, "aria-invalid": !!err, "aria-describedby": err ? `${id}-e` : undefined, dir: ltr ? "ltr" : undefined, autoComplete: auto,
     onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange(e.target.value) };
   return <div className={err ? "field bad" : "field"}><label htmlFor={id}>{label}</label>{area ? <textarea rows={5} {...c} /> : <input type={type} {...c} />}
     {err && <small id={`${id}-e`} role="alert">{err}</small>}</div>;
@@ -231,25 +230,26 @@ function EmailDialog({ onClose, returnTo }: { onClose: () => void; returnTo: { c
 function Contact() {
   const { t, lang } = useT();
   const [ch, setCh] = useState<Ch>("wa");
-  const [v, setV] = useState({ name: "", msg: "" });
+  const [v, setV] = useState({ name: "", email: "", msg: "" });
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [mailOpen, setMailOpen] = useState(false);
   const mailBtn = useRef<HTMLButtonElement>(null);
   const closeMail = useCallback(() => setMailOpen(false), []);
   const [send, setSend] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [honey, setHoney] = useState(""); // hidden spam trap: people never see or fill it
-  // Validation: name and message are required; errors show after the field is touched or on submit
+  // Validation: name and message are required (and a valid address for the email channel); errors show after the field is touched or on submit
   const errs: Record<string, string> = {};
   if (!v.name.trim()) errs.name = t(ui.errName);
   if (!v.msg.trim()) errs.msg = t(ui.errMsg);
+  if (ch === "mail" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email.trim())) errs.email = t(ui.errEmail);
   const set = (k: string) => (val: string) => setV(s => ({ ...s, [k]: val }));
   const blur = (k: string) => () => setTouched(s => ({ ...s, [k]: true }));
   const show = (k: string) => (touched[k] ? errs[k] : undefined);
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (Object.keys(errs).length) { setTouched({ name: true, msg: true }); return; }
+    if (Object.keys(errs).length) { setTouched({ name: true, email: true, msg: true }); return; }
     // One template, written entirely in the detected language, used for both WhatsApp and email
-    const name = v.name.trim(), msg = v.msg.trim();
+    const name = v.name.trim(), msg = v.msg.trim(), email = v.email.trim();
     const L = detectLang(`${name} ${msg}`, lang);
     const text = L === "ar" ? `أنا ${name}\n${msg}\n\nمن خلال موقعك الشخصي` : `I am ${name}\n${msg}\n\nSent via your portfolio website`;
     const subject = L === "ar" ? "رسالة من موقعك الشخصي" : "Message from your portfolio website";
@@ -259,9 +259,9 @@ function Contact() {
     setSend("sending");
     try {
       const res = await fetch(`https://formsubmit.co/ajax/${p.email}`, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ name, message: msg, _subject: subject, _template: "table", _captcha: "false" }) });
+        body: JSON.stringify({ name, email, message: msg, _subject: subject, _template: "table", _captcha: "false" }) }); // `email` is the field FormSubmit uses as the Reply-To address of the notification email
       const data = await res.json().catch(() => ({}));
-      if (res.ok && (data.success === true || data.success === "true")) { setSend("sent"); setV({ name: "", msg: "" }); setTouched({}); } else setSend("error");
+      if (res.ok && (data.success === true || data.success === "true")) { setSend("sent"); setV({ name: "", email: "", msg: "" }); setTouched({}); } else setSend("error");
     } catch { setSend("error"); }
   };
   // Each contact action: icon, brand colour, label, link (links open in a new tab when `ext`); Email opens a small dialog with the address and a Copy button
@@ -281,6 +281,7 @@ function Contact() {
         </div>
         <div key={ch} className="swap">
           <Field id="f-name" label={t(ui.formName)} placeholder={t(ui.phName)} value={v.name} onChange={set("name")} onBlur={blur("name")} err={show("name")} />
+          {ch === "mail" && <Field id="f-email" type="email" ltr auto="email" label={t(ui.formEmail)} placeholder={t(ui.phEmail)} value={v.email} onChange={set("email")} onBlur={blur("email")} err={show("email")} />}
           <Field id="f-msg" area label={t(ui.formMsg)} placeholder={t(ui.phMsg)} value={v.msg} onChange={set("msg")} onBlur={blur("msg")} err={show("msg")} />
         </div>
         <input type="text" name="_honey" className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" value={honey} onChange={e => setHoney(e.target.value)} />
@@ -327,17 +328,15 @@ export default function App() {
   return <>
     <Backdrop />
     <a className="skip" href="#main">{t(ui.skip)}</a>
-    <header className="bar"><div className="wrap nav"><Link to="/" className="brand" aria-label={`${t(p.name)} — ${t(ui.brand)}`}><Brand decorative /></Link>
+    <header className="bar"><div className="wrap nav"><Link to="/" className="brand" aria-label={t(p.name)}><span className="oa" aria-hidden="true"><span>O</span><span>A</span></span></Link>
       <nav aria-label="Main">{([["/", ui.home], ["/projects", ui.projects], ["/certificates", ui.certificates], ["/about", ui.about], ["/contact", ui.contact]] as [string, L][]).map(([to, l]) => <NavLink key={to} to={to} end={to === "/"}>{t(l)}</NavLink>)}</nav>
       <div className="tools">
-        <button type="button" className="lang" onClick={toggle} aria-label={t(ui.toggleLabel)} title={t(ui.toggleLabel)}><FaGlobe aria-hidden />
-          <span className="opts" dir="ltr" aria-hidden="true"><span lang="en" className={lang === "en" ? "on" : ""}>EN</span><span lang="ar" className={lang === "ar" ? "on" : ""}>عربي</span></span></button>
-        <button type="button" className="theme" onClick={toggleTheme} aria-label={t(theme === "dark" ? ui.lightLabel : ui.darkLabel)} title={t(theme === "dark" ? ui.lightLabel : ui.darkLabel)}>
-          <span className="opts" aria-hidden="true"><span className={theme === "light" ? "on" : ""}><FaSun /></span><span className={theme === "dark" ? "on" : ""}><FaMoon /></span></span></button>
+        <button type="button" className="lang" onClick={toggle} aria-label={t(ui.toggleLabel)} title={t(ui.toggleLabel)}><FaLanguage aria-hidden /></button>
+        <button type="button" className="theme" onClick={toggleTheme} aria-label={t(theme === "dark" ? ui.lightLabel : ui.darkLabel)} title={t(theme === "dark" ? ui.lightLabel : ui.darkLabel)}>{theme === "dark" ? <FaSun aria-hidden /> : <FaMoon aria-hidden />}</button>
       </div></div></header>
     <Routes><Route path="/" element={<Home />} /><Route path="/projects" element={<Projects />} /><Route path="/projects/:slug" element={<Detail />} />
       <Route path="/certificates" element={<Certificates />} />
       <Route path="/about" element={<About />} /><Route path="/contact" element={<Contact />} /><Route path="*" element={<NotFound />} /></Routes>
-    <footer className="wrap foot"><div className="foot-brand"><Brand /></div><span>© {new Date().getFullYear()} {t(p.name)}</span><Ext href={p.github}>GitHub</Ext><Ext href={p.linkedin}>LinkedIn</Ext></footer>
+    <footer className="wrap foot"><span>© {new Date().getFullYear()} {t(p.name)}</span><Ext href={p.github}>GitHub</Ext><Ext href={p.linkedin}>LinkedIn</Ext></footer>
   </>;
 }
